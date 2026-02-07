@@ -6,6 +6,8 @@ import org.testng.annotations.Test;
 import static io.restassured.RestAssured.*;
 import static io.restassured.matcher.RestAssuredMatchers.*;
 import static org.hamcrest.Matchers.*;
+
+import java.util.HashMap;
 // We are going to use these three main methods
 /*
  * given() : in this section we keep pre-requisites like content type, set cookies, add auth , add params , set headers info etc....
@@ -22,9 +24,11 @@ import static org.hamcrest.Matchers.*;
 
 public class HTTPRequests {
 	
+	String id;
+	
 	//@test is annotation used in testng
 	// getUser() is a test method 
-	@Test
+	@Test (priority=1)
 	void getUser()
 	{
 		given()
@@ -39,5 +43,105 @@ public class HTTPRequests {
 			.log().all(); // to display response in console window
 			
 	}
+	
+//	@Test
+//	void createUser()
+//	{
+//		// Inner JSON object
+//	    HashMap<String, Object> data = new HashMap<>();
+//	    data.put("year", 2019);
+//	    data.put("price", 1849.99);
+//	    data.put("CPU model", "Intel Core i9");
+//	    data.put("Hard disk size", "1 TB");
+//	    
+//	    //Outer Json object
+//		HashMap payload = new HashMap();
+//		payload.put("name", "Apple Iphone");
+//		payload.put("data", data);
+//		given()
+//			.contentType("application/json")
+//			.body(payload)
+//		
+//		.when()
+//			.post("https://api.restful-api.dev/objects")
+//		
+//		.then()
+//			.statusCode(200)
+//			.log().all();
+//	}
+	
+	
+	
+	//For getting/fetching id from response while create a new object
+	@Test(priority=2)
+	void createUser()
+	{
+		// Inner JSON object
+	    HashMap<String, Object> data = new HashMap<>();
+	    data.put("year", 2019);
+	    data.put("price", 1849.99);
+	    data.put("CPU model", "Intel Core i9");
+	    data.put("Hard disk size", "1 TB");
+	    
+	    //Outer Json object
+		HashMap payload = new HashMap();
+		payload.put("name", "Apple Iphone");
+		payload.put("data", data);
+		
+		id=given()
+			.contentType("application/json")
+			.body(payload)
+		
+		.when()
+			.post("https://api.restful-api.dev/objects")
+			.jsonPath().getString("id");
+		
+	}
+	
+	@Test(priority=3)
+	void updateUser()
+	{
+		// Inner JSON object
+	    HashMap<String, Object> data = new HashMap<>();
+	    data.put("year", 2019);
+	    data.put("price", 1849.99);
+	    data.put("CPU model", "Intel Core i9");
+	    data.put("Hard disk size", "1 TB");
+	    
+	    //Outer Json object
+		HashMap payload = new HashMap();
+		payload.put("name", "Apple Iphone 16");
+		payload.put("data", data);
+		
+		given()
+			.contentType("application/json")
+			.body(payload)
+		
+		.when()
+			.put("https://api.restful-api.dev/objects/"+id)
+			
+			
+		.then()
+			.statusCode(200)
+			.log().all();
+			
+		
+		
+	}
+	
+	@Test(priority=4)
+	void deleteUser() 
+	{
+		given()
+		
+		.when()
+			.delete("https://api.restful-api.dev/objects"+id)
+		
+		.then()
+			.statusCode(404)
+			.log().all();
+	}
+	
+	
 
 }
